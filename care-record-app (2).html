@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>介護記録アプリ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+            margin: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 5px;
+            }
+            
+            .container {
+                border-radius: 15px;
+            }
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 13px;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 20px 15px;
+            }
+            
+            .header h1 {
+                font-size: 22px;
+            }
+            
+            .header p {
+                font-size: 12px;
+            }
+        }
+
+        .form-section {
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 15px;
+        }
+
+        input[type="text"],
+        input[type="datetime-local"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 14px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+            font-family: inherit;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        @media (max-width: 768px) {
+            .form-section {
+                padding: 15px;
+            }
+            
+            .form-group {
+                margin-bottom: 18px;
+            }
+            
+            input[type="text"],
+            input[type="datetime-local"],
+            select,
+            textarea {
+                padding: 16px 15px;
+                font-size: 16px;
+            }
+        }
+
+        .status-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .status-btn,
+        .task-btn,
+        .assistance-btn {
+            padding: 16px 20px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 15px;
+            font-weight: 500;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .status-btn:hover,
+        .task-btn:hover,
+        .assistance-btn:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .status-btn.active,
+        .task-btn.active,
+        .assistance-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        @media (max-width: 768px) {
+            .status-buttons {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+            }
+            
+            .status-btn,
+            .task-btn,
+            .assistance-btn {
+                padding: 18px 15px;
+                font-size: 15px;
+                min-height: 56px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .status-buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-top: 10px;
+            min-height: 56px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        @media (max-width: 768px) {
+            .submit-btn {
+                padding: 20px;
+                font-size: 18px;
+                min-height: 60px;
+            }
+        }
+
+        .records-section {
+            padding: 30px;
+            background: #f8f9fa;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .records-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .records-header h2 {
+            font-size: 20px;
+            color: #333;
+        }
+
+        @media (max-width: 768px) {
+            .records-section {
+                padding: 15px;
+            }
+            
+            .records-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .records-header h2 {
+                font-size: 18px;
+            }
+            
+            .records-header > div {
+                width: 100%;
+            }
+        }
+
+        .export-btn {
+            padding: 12px 20px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+            font-size: 15px;
+            min-height: 48px;
+        }
+
+        .export-btn:hover {
+            background: #218838;
+        }
+
+        @media (max-width: 768px) {
+            .export-btn {
+                padding: 14px 18px;
+                flex: 1;
+                min-height: 52px;
+            }
+        }
+
+        .record-item {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+
+        .record-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .record-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 10px;
+            gap: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .record-item {
+                padding: 15px;
+            }
+            
+            .record-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .record-header > div:last-child {
+                display: flex;
+                gap: 8px;
+                width: 100%;
+                margin-top: 10px;
+            }
+        }
+
+        .record-name {
+            font-weight: 700;
+            font-size: 18px;
+            color: #667eea;
+        }
+
+        .record-time {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .record-details {
+            font-size: 14px;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .record-location {
+            display: inline-block;
+            background: #e8eaf6;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            margin: 5px 5px 5px 0;
+            font-weight: 500;
+        }
+
+        .record-status {
+            display: inline-block;
+            background: #fff3cd;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            margin: 5px 0;
+            font-weight: 500;
+        }
+
+        .record-memo {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            min-height: 40px;
+        }
+
+        .delete-btn:hover {
+            background: #c82333;
+        }
+
+        @media (max-width: 768px) {
+            .delete-btn {
+                padding: 12px 16px;
+                font-size: 14px;
+                min-height: 48px;
+                flex: 1;
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .count-badge {
+            background: #667eea;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 13px;
+            margin-left: 10px;
+        }
+
+        .folder-btn {
+            padding: 12px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+            font-size: 15px;
+            min-height: 48px;
+        }
+
+        .folder-btn:hover {
+            background: #5568d3;
+        }
+
+        .folder-tab {
+            padding: 10px 16px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            font-size: 14px;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+        }
+
+        .folder-tab:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .folder-tab.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .add-folder-btn {
+            padding: 10px 16px;
+            background: #f0f0f0;
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            font-size: 14px;
+            color: #666;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+        }
+
+        .add-folder-btn:hover {
+            border-color: #667eea;
+            color: #667eea;
+            background: #f8f9ff;
+        }
+
+        @media (max-width: 768px) {
+            .folder-btn {
+                padding: 14px 18px;
+                flex: 1;
+                min-height: 52px;
+            }
+            
+            .folder-tab,
+            .add-folder-btn {
+                padding: 12px 16px;
+                font-size: 15px;
+                min-height: 48px;
+            }
+            
+            #folderSection > div {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                padding-bottom: 5px;
+            }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 10% auto;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            animation: slideIn 0.3s;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            color: #333;
+            font-size: 18px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 32px;
+            cursor: pointer;
+            color: #999;
+            line-height: 1;
+            padding: 0;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-btn:hover {
+            color: #333;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .modal-footer {
+            padding: 15px 20px;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .modal-content {
+                width: 95%;
+                margin: 5% auto;
+                max-height: 90vh;
+            }
+            
+            .modal-header {
+                padding: 18px;
+            }
+            
+            .modal-header h3 {
+                font-size: 17px;
+            }
+            
+            .modal-body {
+                padding: 18px;
+            }
+            
+            .modal-footer {
+                padding: 15px 18px;
+                flex-direction: column;
+            }
+        }
+
+        .cancel-btn {
+            padding: 12px 20px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 15px;
+            min-height: 48px;
+        }
+
+        .cancel-btn:hover {
+            background: #e0e0e0;
+        }
+
+        .confirm-btn {
+            padding: 12px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 15px;
+            min-height: 48px;
+        }
+
+        .confirm-btn:hover {
+            background: #5568d3;
+        }
+
+        @media (max-width: 768px) {
+            .cancel-btn,
+            .confirm-btn {
+                width: 100%;
+                padding: 16px 20px;
+                font-size: 16px;
+                min-height: 52px;
+            }
+        }
+
+        .export-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .export-option-btn {
+            padding: 18px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s;
+            text-align: left;
+            min-height: 60px;
+        }
+
+        .export-option-btn:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        @media (max-width: 768px) {
+            .export-option-btn {
+                padding: 20px 18px;
+                font-size: 16px;
+                min-height: 64px;
+            }
+        }
+
+        .folder-item {
+            padding: 15px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .folder-item-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .folder-item-delete {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .folder-item-delete:hover {
+            background: #c82333;
+        }
+
+        .assign-folder-item {
+            padding: 12px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .assign-folder-item:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .move-to-folder-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            min-height: 40px;
+        }
+
+        .move-to-folder-btn:hover {
+            background: #5568d3;
+        }
+
+        @media (max-width: 768px) {
+            .move-to-folder-btn {
+                padding: 12px 16px;
+                font-size: 14px;
+                min-height: 48px;
+                flex: 1;
+            }
+        }
+
+        .records-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .records-header > div {
+            display: flex;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 介護記録アプリ</h1>
+            <p>日々の介護業務を簡単に記録・管理</p>
+        </div>
+
+        <div class="form-section">
+            <form id="recordForm">
+                <div class="form-group">
+                    <label for="personName">利用者名 *</label>
+                    <input type="text" id="personName" required placeholder="例: 山田太郎">
+                </div>
+
+                <div class="form-group">
+                    <label for="datetime">日時 *</label>
+                    <input type="datetime-local" id="datetime" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="location">場所 *</label>
+                    <select id="location" required>
+                        <option value="">選択してください</option>
+                        <option value="居室">居室</option>
+                        <option value="食堂">食堂</option>
+                        <option value="浴室">浴室</option>
+                        <option value="トイレ">トイレ</option>
+                        <option value="リビング">リビング</option>
+                        <option value="廊下">廊下</option>
+                        <option value="その他">その他</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>業務内容 *</label>
+                    <div class="status-buttons">
+                        <button type="button" class="task-btn" data-task="食事">🍽️ 食事</button>
+                        <button type="button" class="task-btn" data-task="排泄">🚽 排泄</button>
+                        <button type="button" class="task-btn" data-task="更衣">👔 更衣</button>
+                        <button type="button" class="task-btn" data-task="口腔ケア">🦷 口腔ケア</button>
+                        <button type="button" class="task-btn" data-task="移動">🚶 移動</button>
+                    </div>
+                    <input type="hidden" id="careTask">
+                </div>
+
+                <div class="form-group" id="assistanceGroup" style="display: none;">
+                    <label>介助レベル *</label>
+                    <div class="status-buttons">
+                        <button type="button" class="assistance-btn" data-assistance="一部介助">一部介助</button>
+                        <button type="button" class="assistance-btn" data-assistance="全介助">全介助</button>
+                    </div>
+                    <input type="hidden" id="assistanceLevel">
+                </div>
+
+                <div class="form-group">
+                    <label>状態 *</label>
+                    <div class="status-buttons">
+                        <button type="button" class="status-btn" data-status="良好">😊 良好</button>
+                        <button type="button" class="status-btn" data-status="普通">😐 普通</button>
+                        <button type="button" class="status-btn" data-status="やや不調">😟 やや不調</button>
+                        <button type="button" class="status-btn" data-status="要注意">⚠️ 要注意</button>
+                    </div>
+                    <input type="hidden" id="status">
+                </div>
+
+                <div class="form-group">
+                    <label for="memo">メモ・詳細</label>
+                    <textarea id="memo" placeholder="詳細な状況や特記事項を入力してください"></textarea>
+                </div>
+
+                <button type="submit" class="submit-btn">📝 記録を追加</button>
+            </form>
+        </div>
+
+        <div class="records-section">
+            <div class="records-header">
+                <h2>記録一覧 <span class="count-badge" id="recordCount">0</span></h2>
+                <div>
+                    <button class="folder-btn" id="manageFoldersBtn">📁 フォルダ管理</button>
+                    <button class="export-btn" id="exportBtn">💾 CSV出力</button>
+                </div>
+            </div>
+            
+            <div id="folderSection" style="margin-bottom: 20px;">
+                <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 15px;">
+                    <button class="folder-tab active" data-folder="all">すべて</button>
+                    <div id="folderTabs"></div>
+                    <button class="add-folder-btn" id="addFolderBtn">+ フォルダ追加</button>
+                </div>
+            </div>
+            
+            <div id="recordsList">
+                <div class="empty-state">
+                    まだ記録がありません<br>上のフォームから記録を追加してください
+                </div>
+            </div>
+        </div>
+
+        <!-- Folder Modal -->
+        <div id="folderModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>フォルダを追加</h3>
+                    <button class="close-btn" id="closeFolderModal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <input type="text" id="newFolderName" placeholder="フォルダ名を入力" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 16px;">
+                </div>
+                <div class="modal-footer">
+                    <button class="cancel-btn" id="cancelFolder">キャンセル</button>
+                    <button class="confirm-btn" id="confirmFolder">追加</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Export Modal -->
+        <div id="exportModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>CSV出力</h3>
+                    <button class="close-btn" id="closeExportModal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <p style="margin-bottom: 15px; color: #666;">出力する範囲を選択してください</p>
+                    <div class="export-options">
+                        <button class="export-option-btn" id="exportAll">📊 すべての記録を出力</button>
+                        <button class="export-option-btn" id="exportCurrent">📁 現在のフォルダのみ出力</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Manage Folders Modal -->
+        <div id="manageFoldersModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>フォルダ管理</h3>
+                    <button class="close-btn" id="closeManageFoldersModal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div id="folderList"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Assign Folder Modal -->
+        <div id="assignFolderModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>フォルダに移動</h3>
+                    <button class="close-btn" id="closeAssignModal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <p style="margin-bottom: 15px; color: #666;">移動先のフォルダを選択してください</p>
+                    <div id="assignFolderList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let records = [];
+        let folders = [];
+        let currentFolder = 'all';
+        let recordToMove = null;
+
+        // Button elements
+        const taskButtons = document.querySelectorAll('.task-btn');
+        const assistanceGroup = document.getElementById('assistanceGroup');
+        const assistanceButtons = document.querySelectorAll('.assistance-btn');
+        const statusButtons = document.querySelectorAll('.status-btn');
+
+        // Load records from localStorage
+        function loadRecords() {
+            const saved = localStorage.getItem('careRecords');
+            if (saved) {
+                records = JSON.parse(saved);
+                displayRecords();
+            }
+        }
+
+        // Load folders from localStorage
+        function loadFolders() {
+            const saved = localStorage.getItem('careFolders');
+            if (saved) {
+                folders = JSON.parse(saved);
+                displayFolderTabs();
+            }
+        }
+
+        // Save records to localStorage
+        function saveRecords() {
+            localStorage.setItem('careRecords', JSON.stringify(records));
+        }
+
+        // Save folders to localStorage
+        function saveFolders() {
+            localStorage.setItem('careFolders', JSON.stringify(folders));
+        }
+
+        // Display folder tabs
+        function displayFolderTabs() {
+            const container = document.getElementById('folderTabs');
+            container.innerHTML = folders.map(folder => `
+                <button class="folder-tab" data-folder="${escapeHtml(folder)}">${escapeHtml(folder)}</button>
+            `).join('');
+
+            // Add click handlers
+            document.querySelectorAll('.folder-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    document.querySelectorAll('.folder-tab').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    currentFolder = this.dataset.folder;
+                    displayRecords();
+                });
+            });
+        }
+
+        // Add folder modal handlers
+        document.getElementById('addFolderBtn').addEventListener('click', () => {
+            document.getElementById('folderModal').style.display = 'block';
+            document.getElementById('newFolderName').value = '';
+            document.getElementById('newFolderName').focus();
+        });
+
+        document.getElementById('closeFolderModal').addEventListener('click', () => {
+            document.getElementById('folderModal').style.display = 'none';
+        });
+
+        document.getElementById('cancelFolder').addEventListener('click', () => {
+            document.getElementById('folderModal').style.display = 'none';
+        });
+
+        document.getElementById('confirmFolder').addEventListener('click', () => {
+            const name = document.getElementById('newFolderName').value.trim();
+            if (name && !folders.includes(name)) {
+                folders.push(name);
+                saveFolders();
+                displayFolderTabs();
+                document.getElementById('folderModal').style.display = 'none';
+            } else if (folders.includes(name)) {
+                alert('同じ名前のフォルダが既に存在します');
+            } else {
+                alert('フォルダ名を入力してください');
+            }
+        });
+
+        // Manage folders modal
+        document.getElementById('manageFoldersBtn').addEventListener('click', () => {
+            displayManageFolders();
+            document.getElementById('manageFoldersModal').style.display = 'block';
+        });
+
+        document.getElementById('closeManageFoldersModal').addEventListener('click', () => {
+            document.getElementById('manageFoldersModal').style.display = 'none';
+        });
+
+        function displayManageFolders() {
+            const container = document.getElementById('folderList');
+            if (folders.length === 0) {
+                container.innerHTML = '<div class="empty-state">フォルダがありません</div>';
+                return;
+            }
+            container.innerHTML = folders.map(folder => `
+                <div class="folder-item">
+                    <div class="folder-item-name">📁 ${escapeHtml(folder)}</div>
+                    <button class="folder-item-delete" onclick="deleteFolder('${escapeHtml(folder)}')">削除</button>
+                </div>
+            `).join('');
+        }
+
+        function deleteFolder(folderName) {
+            if (confirm(`フォルダ「${folderName}」を削除しますか？\n（フォルダ内の記録は「すべて」に移動されます）`)) {
+                // Move records to 'all'
+                records = records.map(r => {
+                    if (r.folder === folderName) {
+                        return { ...r, folder: null };
+                    }
+                    return r;
+                });
+                
+                folders = folders.filter(f => f !== folderName);
+                saveFolders();
+                saveRecords();
+                displayFolderTabs();
+                displayManageFolders();
+                
+                if (currentFolder === folderName) {
+                    currentFolder = 'all';
+                    document.querySelector('[data-folder="all"]').classList.add('active');
+                }
+                displayRecords();
+            }
+        }
+
+        // Export modal handlers
+        document.getElementById('exportBtn').addEventListener('click', () => {
+            document.getElementById('exportModal').style.display = 'block';
+        });
+
+        document.getElementById('closeExportModal').addEventListener('click', () => {
+            document.getElementById('exportModal').style.display = 'none';
+        });
+
+        document.getElementById('exportAll').addEventListener('click', () => {
+            exportToCSV(records);
+            document.getElementById('exportModal').style.display = 'none';
+        });
+
+        document.getElementById('exportCurrent').addEventListener('click', () => {
+            const filtered = currentFolder === 'all' 
+                ? records.filter(r => !r.folder)
+                : records.filter(r => r.folder === currentFolder);
+            
+            if (filtered.length === 0) {
+                alert('記録がありません');
+                return;
+            }
+            
+            exportToCSV(filtered, currentFolder);
+            document.getElementById('exportModal').style.display = 'none';
+        });
+
+        // Close modals when clicking outside
+        window.addEventListener('click', (e) => {
+            if (e.target.classList.contains('modal')) {
+                e.target.style.display = 'none';
+            }
+        });
+
+        // Set current datetime
+        document.getElementById('datetime').value = new Date().toISOString().slice(0, 16);
+
+        // Task button selection
+        taskButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                taskButtons.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                document.getElementById('careTask').value = this.dataset.task;
+                
+                // Show assistance level options
+                assistanceGroup.style.display = 'block';
+                
+                // Reset assistance level selection
+                assistanceButtons.forEach(b => b.classList.remove('active'));
+                document.getElementById('assistanceLevel').value = '';
+            });
+        });
+
+        // Assistance level button selection
+        assistanceButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                assistanceButtons.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                document.getElementById('assistanceLevel').value = this.dataset.assistance;
+            });
+        });
+
+        // Status button selection
+        statusButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                statusButtons.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                document.getElementById('status').value = this.dataset.status;
+            });
+        });
+
+        // Form submission
+        document.getElementById('recordForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Validate all required fields
+            if (!document.getElementById('careTask').value) {
+                alert('業務内容を選択してください');
+                return;
+            }
+            
+            if (!document.getElementById('assistanceLevel').value) {
+                alert('介助レベルを選択してください');
+                return;
+            }
+            
+            if (!document.getElementById('status').value) {
+                alert('状態を選択してください');
+                return;
+            }
+            
+            const record = {
+                id: Date.now(),
+                personName: document.getElementById('personName').value,
+                datetime: document.getElementById('datetime').value,
+                location: document.getElementById('location').value,
+                careTask: document.getElementById('careTask').value,
+                assistanceLevel: document.getElementById('assistanceLevel').value,
+                status: document.getElementById('status').value,
+                memo: document.getElementById('memo').value,
+                createdAt: new Date().toISOString()
+            };
+
+            records.unshift(record);
+            saveRecords();
+            displayRecords();
+            
+            // Reset form
+            this.reset();
+            statusButtons.forEach(b => b.classList.remove('active'));
+            taskButtons.forEach(b => b.classList.remove('active'));
+            assistanceButtons.forEach(b => b.classList.remove('active'));
+            document.getElementById('status').value = '';
+            document.getElementById('careTask').value = '';
+            document.getElementById('assistanceLevel').value = '';
+            document.getElementById('datetime').value = new Date().toISOString().slice(0, 16);
+            assistanceGroup.style.display = 'none';
+            
+            // Show success feedback
+            const btn = document.querySelector('.submit-btn');
+            btn.textContent = '✓ 記録を追加しました';
+            setTimeout(() => {
+                btn.textContent = '📝 記録を追加';
+            }, 2000);
+        });
+
+        // Display records
+        function displayRecords() {
+            const list = document.getElementById('recordsList');
+            const count = document.getElementById('recordCount');
+            
+            // Filter by current folder
+            const filtered = currentFolder === 'all' 
+                ? records.filter(r => !r.folder)
+                : records.filter(r => r.folder === currentFolder);
+            
+            count.textContent = filtered.length;
+
+            if (filtered.length === 0) {
+                list.innerHTML = '<div class="empty-state">まだ記録がありません<br>上のフォームから記録を追加してください</div>';
+                return;
+            }
+
+            list.innerHTML = filtered.map(record => `
+                <div class="record-item">
+                    <div class="record-header">
+                        <div>
+                            <div class="record-name">${escapeHtml(record.personName)}</div>
+                            <div class="record-time">
+                                ${formatDateTime(record.datetime)}
+                            </div>
+                        </div>
+                        <div>
+                            <button class="move-to-folder-btn" onclick="openMoveToFolder(${record.id})">移動</button>
+                            <button class="delete-btn" onclick="deleteRecord(${record.id})">削除</button>
+                        </div>
+                    </div>
+                    <div class="record-details">
+                        <span class="record-location">📍 ${escapeHtml(record.location)}</span>
+                        ${record.careTask ? `<span class="record-location">📋 ${escapeHtml(record.careTask)}</span>` : ''}
+                        ${record.assistanceLevel ? `<span class="record-location">🤝 ${escapeHtml(record.assistanceLevel)}</span>` : ''}
+                        <span class="record-status">${escapeHtml(record.status)}</span>
+                    </div>
+                    ${record.memo ? `<div class="record-memo">${escapeHtml(record.memo)}</div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        // Open move to folder modal
+        function openMoveToFolder(recordId) {
+            recordToMove = recordId;
+            displayAssignFolders();
+            document.getElementById('assignFolderModal').style.display = 'block';
+        }
+
+        document.getElementById('closeAssignModal').addEventListener('click', () => {
+            document.getElementById('assignFolderModal').style.display = 'none';
+            recordToMove = null;
+        });
+
+        function displayAssignFolders() {
+            const container = document.getElementById('assignFolderList');
+            const options = ['なし（すべて）', ...folders];
+            
+            container.innerHTML = options.map(folder => `
+                <div class="assign-folder-item" onclick="assignToFolder('${folder === 'なし（すべて）' ? '' : escapeHtml(folder)}')">
+                    ${folder === 'なし（すべて）' ? '📂' : '📁'} ${escapeHtml(folder)}
+                </div>
+            `).join('');
+        }
+
+        function assignToFolder(folderName) {
+            const record = records.find(r => r.id === recordToMove);
+            if (record) {
+                record.folder = folderName || null;
+                saveRecords();
+                displayRecords();
+                document.getElementById('assignFolderModal').style.display = 'none';
+                recordToMove = null;
+            }
+        }
+
+        // Delete record
+        function deleteRecord(id) {
+            if (confirm('この記録を削除してもよろしいですか?')) {
+                records = records.filter(r => r.id !== id);
+                saveRecords();
+                displayRecords();
+            }
+        }
+
+        // Export to CSV
+        function exportToCSV(recordsToExport, folderName = 'すべて') {
+            if (recordsToExport.length === 0) {
+                alert('記録がありません');
+                return;
+            }
+
+            const csv = [
+                ['利用者名', '日時', '場所', '業務内容', '介助レベル', '状態', 'メモ'],
+                ...recordsToExport.map(r => [
+                    r.personName,
+                    formatDateTime(r.datetime),
+                    r.location,
+                    r.careTask || '',
+                    r.assistanceLevel || '',
+                    r.status,
+                    r.memo || ''
+                ])
+            ].map(row => row.map(cell => `"${cell.replace(/"/g, '""')}"`).join(',')).join('\n');
+
+            const bom = '\uFEFF';
+            const blob = new Blob([bom + csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            
+            const fileName = folderName === 'すべて' 
+                ? `介護記録_全体_${new Date().toISOString().slice(0, 10)}.csv`
+                : `介護記録_${folderName}_${new Date().toISOString().slice(0, 10)}.csv`;
+            
+            link.setAttribute('href', url);
+            link.setAttribute('download', fileName);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Utility functions
+        function formatDateTime(datetime) {
+            const dt = new Date(datetime);
+            return dt.toLocaleString('ja-JP', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Load records on page load
+        loadRecords();
+        loadFolders();
+    </script>
+</body>
+</html>
